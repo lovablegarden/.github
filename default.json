@@ -11,6 +11,7 @@
   ],
   "labels": ["dependencies"],
   "schedule": ["before 7am on monday"],
+  "updateNotScheduled": false,
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
   "minimumReleaseAge": "3 days",

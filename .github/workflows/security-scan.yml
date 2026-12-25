@@ -8,7 +8,7 @@ name: Security Scan
 #   secrets       gitleaks   any finding fails; output is redacted
 #   dependencies  Trivy fs   Gradle (resolved runtimeClasspath), npm/yarn/pnpm lock files,
 #                            plus Dockerfile/compose/Kubernetes misconfiguration
-#   image         Trivy      the published image: OS packages and bundled jars (not on PRs)
+#   image         Trivy      the published image: OS packages and bundled jars (schedule and manual)
 #   sast          Semgrep    report only until a baseline is agreed (`sast-enforce`)
 #
 # Dependency and image gates count *fixable* findings at or above `severity-threshold`.
@@ -58,7 +58,7 @@ on:
   workflow_call:
     inputs:
       image:
-        description: 'Image scanned on push/schedule/dispatch, e.g. ghcr.io/lovablegarden/<repo>:latest. Empty skips the image job.'
+        description: 'Image scanned on schedule/dispatch, e.g. ghcr.io/lovablegarden/<repo>:latest. Empty skips the image job.'
         type: string
         default: ''
       image-platform:
@@ -145,6 +145,12 @@ on:
 permissions:
   contents: read
   packages: read
+
+# A new push to a pull request stops the scan of the old one. No other run is ever stopped.
+# The prefix and path keep two calls in one run apart.
+concurrency:
+  group: security-scan-${{ github.event.pull_request.number || github.run_id }}-${{ inputs.artifact-prefix }}-${{ inputs.scan-path }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   GITLEAKS_VERSION: '8.30.1'
@@ -470,7 +476,11 @@ jobs:
 
   image:
     name: Container image (Trivy)
-    if: inputs.image != '' && (github.event_name != 'pull_request' || inputs.image-on-pr)
+    # Not on pushes either: `image` is an earlier build, not the commit that was pushed. The schedule scans
+    # it, and release-provenance.yml scans and gates every image that is released.
+    if: >-
+      inputs.image != ''
+      && ((github.event_name != 'pull_request' && github.event_name != 'push') || inputs.image-on-pr)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -559,6 +569,15 @@ jobs:
 
   sast:
     name: SAST (Semgrep)
+    # Report only, so it runs where someone reads it: on people's pull requests and on the schedule. Not again
+    # on main, and not on bot pull requests, which only change versions. With `sast-enforce` it always runs.
+    if: >-
+      inputs.sast-enforce
+      || (github.event_name != 'pull_request' && github.event_name != 'push')
+      || (github.event_name == 'pull_request'
+          && !startsWith(github.head_ref, 'renovate/')
+          && !startsWith(github.head_ref, 'bump/')
+          && !startsWith(github.head_ref, 'release-please--'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

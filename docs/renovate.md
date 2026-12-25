@@ -13,7 +13,7 @@ The shared preset is [`default.json`](../default.json) at the root of this repo.
 
 | Area | Behaviour |
 | --- | --- |
-| Schedule | Monday before 07:00 (Europe/Stockholm). At most 5 open PRs per repo, at most 2 new PRs an hour. |
+| Schedule | Monday before 07:00 (Europe/Stockholm). At most 5 open PRs per repo, at most 2 new PRs an hour. An open PR is updated or rebased only then too (`updateNotScheduled: false`), because every update runs the repo's whole CI. To get it sooner, tick the rebase box in the PR; the next run does it. |
 | Release age | A version must be 3 days old before Renovate proposes it. |
 | Security fixes | Vulnerability alerts (GitHub and OSV) skip the schedule and the release age, get the `security` label, and never auto-merge. Required checks still run. |
 | GitHub Actions | Pinned to commit SHA with the version in a comment. Grouped into one PR. Non-major updates auto-merge after required checks. |
@@ -37,7 +37,7 @@ Renovate runs here as the scheduled workflow [`renovate.yml`](../.github/workflo
 | --- | --- |
 | Repos | `RENOVATE_REPOSITORIES` in the workflow (and the app token's `repositories` list). Pilot: `lovablegarden-system`, `lovablegarden-security-common`. Services since 18 Nov 2026: audit, community, commercial, pantry, media, wiki, users, knowledgehub, supplies, tasks, plants; gardenbook since 19 Nov; the frontend `lovablegarden/lovablegarden` since 19 Nov (LG-1495; its policy: [security/node-frontend.md](security/node-frontend.md)). Not yet: openapi-spec. |
 | Opt-in | `requireConfig=required`, onboarding off: a repo without `renovate.json` is skipped, and Renovate never opens onboarding PRs. |
-| Scheduled runs | Hourly on weekdays, only while the Actions variable `RENOVATE_ENABLED` is `true`. The preset's schedule decides when PRs open. |
+| Scheduled runs | Mondays 01:17-04:17 UTC, then once a day Tuesday-Friday (security fixes, dashboard), only while the Actions variable `RENOVATE_ENABLED` is `true`. The preset's schedule decides when PRs open. |
 | Manual run | **Actions → Renovate → Run workflow**. `dry_run` (default on) only logs what would happen. |
 
 **App permissions needed before the first real run** (Jessica grants them in the GitHub App settings): Contents, Pull requests, Issues (Dependency Dashboard) and Workflows (Renovate updates `.github/workflows/*`) set to **Read and write**, and Checks and Commit statuses set to **Read**.
