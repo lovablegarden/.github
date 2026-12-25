@@ -12,8 +12,11 @@ name: Renovate
 
 on:
   schedule:
-    # Hourly on weekdays; the preset's own schedule decides when PRs are opened.
-    - cron: '17 * * * 1-5'
+    # Monday before 07:00 (Stockholm), when the preset opens and updates PRs; several runs because of its limit of
+    # 2 new PRs an hour. Once a day Tuesday-Friday for security fixes, dashboard ticks and the monthly lock files.
+    # These runs are free (public repo); the CI that every branch update starts in the other repos is not.
+    - cron: '17 1-4 * * 1'
+    - cron: '17 4 * * 2-5'
   workflow_dispatch:
     inputs:
       dry_run:

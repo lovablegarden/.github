@@ -50,7 +50,7 @@ Use `pull_request`, never `pull_request_target`: PRs from forks then get no secr
 
 | Input | Default | Meaning |
 | --- | --- | --- |
-| `image` | `''` | Image scanned on push, schedule and dispatch. Empty skips the image job. |
+| `image` | `''` | Image scanned on schedule and dispatch (a release scans its own image). Empty skips the image job. |
 | `image-platform` | `linux/arm64` | The org builds arm64 only. |
 | `image-on-pr` | `false` | Also scan the image on PRs (it isn't built from the PR). |
 | `scan-path` | `.` | Directory to scan; `.trivyignore` and `.gitleaksignore` are read from here. |

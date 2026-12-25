@@ -39,7 +39,7 @@ Read the evaluations under Org settings → Rules → Insights (API: `gh api "or
 
 | When | What | Where |
 | --- | --- | --- |
-| Every PR and push to main | Secrets (gitleaks), dependencies and IaC (Trivy), SAST (Semgrep), lifecycle check | `security-scan.yml` caller in each repo ([adopting](adopting.md#1-security-scan)) |
+| Every PR and push to main | Secrets (gitleaks), dependencies and IaC (Trivy), lifecycle check. SAST (Semgrep, report only) on people's PRs | `security-scan.yml` caller in each repo ([adopting](adopting.md#1-security-scan)) |
 | Nightly (~04:23 UTC) | Same scans plus the `latest` image; **triage** files or updates Jira issues (KEV, fixable CRITICAL, end-of-life) | Same caller, `schedule` |
 | Every release | Final-image scan gate, SBOM, provenance, attestations, **before** the system-lock bump | `release-provenance.yml` ([SBOM and provenance](sbom-provenance.md)) |
 | Monday before 07:00 (Stockholm) | Renovate: Actions, base-image digests, grouped non-major updates | `renovate.yml` here ([renovate](../renovate.md)) |

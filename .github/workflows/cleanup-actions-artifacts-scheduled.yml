@@ -38,7 +38,7 @@ jobs:
       - name: Resolve repo list and inputs
         id: list
         run: |
-          DEFAULT_REPOS='["lovablegarden-plants","lovablegarden-gardenbook","lovablegarden-tasks","lovablegarden-audit","lovablegarden-community","lovablegarden-commercial","lovablegarden-pantry","lovablegarden-media","lovablegarden-wiki","lovablegarden-users","lovablegarden-knowledgehub","lovablegarden-supplies","lovablegarden-system","lovablegarden-security-common"]'
+          DEFAULT_REPOS='["lovablegarden-plants","lovablegarden-gardenbook","lovablegarden-tasks","lovablegarden-audit","lovablegarden-community","lovablegarden-commercial","lovablegarden-pantry","lovablegarden-media","lovablegarden-wiki","lovablegarden-users","lovablegarden-knowledgehub","lovablegarden-supplies","lovablegarden-system","lovablegarden-security-common","lovablegarden"]'
           SINGLE="${{ github.event_name == 'workflow_dispatch' && inputs.repository || '' }}"
           if [ -n "$SINGLE" ]; then
             echo "repos=[\"${SINGLE}\"]" >> "$GITHUB_OUTPUT"
@@ -93,10 +93,12 @@ jobs:
 
           echo "Repo=${REPO} keep=${KEEP} dry_run=${DRY_RUN} safety_hours=${SAFETY_HOURS}"
 
+          # The website's tested-tree-* notes (a few bytes, gone after 7 days) let main skip tests that passed on
+          # the pull request, so they stay until they expire.
           # Columns: id, created_at, name, size, expired(true|false)
           mapfile -t ROWS < <(
             gh api --paginate "repos/${REPO}/actions/artifacts?per_page=100" \
-              --jq '.artifacts[] | [.id, .created_at, .name, (.size_in_bytes|tostring), (.expired|tostring)] | @tsv' \
+              --jq '.artifacts[] | select((.name | startswith("tested-tree-") | not) or .expired) | [.id, .created_at, .name, (.size_in_bytes|tostring), (.expired|tostring)] | @tsv' \
               | sort -t$'\t' -k2,2r
           )
 
