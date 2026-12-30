@@ -18,7 +18,7 @@ Reusable workflows are called at `@main` as `lovablegarden/.github/.github/workf
 
 | Workflow | Called by | Purpose |
 | --- | --- | --- |
-| `java-21-gradle-ci.yml` | service `ci.yml` | Build, test, main-branch image (`latest`, `main-<sha>` only) |
+| `java-21-gradle-ci.yml` | service `ci.yml` | Build, test, main-branch image (`latest`, `main-<sha>` only). A pull request skips the tests when its text says `Tested locally: <full SHA of its newest commit>`, or when it is the bot's release PR; `main` always runs them |
 | `java-25-gradle-ci.yml` | `ci-java25.yml` (plants, gardenbook, security-common) | Same on JDK 25. **Generated** from java-21 by `tests/java-template-parity/check.sh --write` |
 | `gated-release.yml` | `release-please.yml` (services, security-common) | release-please with the pre-production gate ([docs](docs/release-please-pre-production.md)) |
 | `release-please.yml` | lovablegarden-system | Plain release-please |
