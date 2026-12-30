@@ -20,11 +20,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
     name: Build Application
+    # Full tests run once, on main. A pull request skips them only when
+    #   - its text says "Tested locally: <full SHA of its newest commit>" (another commit is tested as usual), or
+    #   - it is the bot's release pull request: a version number and a changelog, on code main has just tested.
+    # The job still runs and passes, because the release and merge bots wait for this check by name.
+    env:
+      FULL: >-
+        ${{ github.event_name != 'pull_request' || !(
+        contains(github.event.pull_request.body || '', format('Tested locally: {0}', github.event.pull_request.head.sha)) ||
+        (github.event.pull_request.user.login == 'lovablegarden-bot[bot]' && startsWith(github.head_ref, 'release-please--'))) }}
     steps:
+      - name: Say where the tests run
+        if: env.FULL != 'true'
+        run: echo "Full tests skipped here; they run on main after the merge." | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Checkout code
+        if: env.FULL == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
   
       - name: Set up JDK 21
+        if: env.FULL == 'true'
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           java-version: '21'
@@ -32,11 +47,13 @@ jobs:
           cache: gradle
 
       - name: Setup Gradle
+        if: env.FULL == 'true'
         uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
         with:
           gradle-version: wrapper
   
       - name: Wait for lovablegarden-bom (if configured)
+        if: env.FULL == 'true'
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GH_PACKAGE_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
@@ -59,6 +76,7 @@ jobs:
           exit 1
 
       - name: Check API client versions come from the BOM
+        if: env.FULL == 'true'
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
@@ -118,6 +136,7 @@ jobs:
           echo "All BOM-managed API clients take their version from lovablegarden-bom ${BOM_VERSION}"
 
       - name: Build with Gradle
+        if: env.FULL == 'true'
         env:
           CI: true
           GITHUB_ACTOR: ${{ github.actor }}
@@ -126,6 +145,7 @@ jobs:
         run: ./gradlew build --no-daemon --stacktrace
 
       - name: Upload JAR artifact
+        if: env.FULL == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: app-jar
