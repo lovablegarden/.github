@@ -129,7 +129,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
           IMAGE_NAME: ${{ inputs.image_name }}
           KEEP_COUNT: ${{ inputs.keep_count }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          # PAUSED 2027-01-01 for every caller, scheduled, after a release and manual: only logs, deletes nothing.
+          # The last 3 releases don't include the versions that prod runs, and those are what we go back to.
+          # To turn it on again, once what prod runs is protected: DRY_RUN: ${{ inputs.dry_run }}
+          DRY_RUN: 'true'
           PROTECT_TAGS: ${{ steps.protect.outputs.skip-tags }}
           SOURCE_REPO: ${{ steps.repo.outputs.repository }}
         run: |
